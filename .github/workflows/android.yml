@@ -26,7 +26,7 @@ jobs:
           echo "Android SDK: $ANDROID_HOME"
           ls -la "$ANDROID_HOME"
 
-      - name: Setup Gradle 8.9
+      - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
@@ -35,9 +35,14 @@ jobs:
         run: |
           gradle --no-daemon assembleDebug
 
-      - name: Verify APK
+      - name: Inspect APK
         run: |
-          find app/build/outputs/apk -type f -name "*.apk" -ls
+          echo "Checking APK files..."
+          find app/build/outputs -type f -print
+          echo "APK size:"
+          du -ah app/build/outputs/apk
+          echo "APK details:"
+          ls -lh app/build/outputs/apk/debug/
           test -s app/build/outputs/apk/debug/app-debug.apk
 
       - name: Upload Pourlix APK
