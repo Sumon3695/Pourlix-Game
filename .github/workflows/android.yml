@@ -21,29 +21,48 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Check Android SDK
-        run: |
-          echo "Android SDK: $ANDROID_HOME"
-          ls -la "$ANDROID_HOME"
-
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
 
+      - name: Check Project Files
+        run: |
+          echo "Checking MainActivity..."
+          test -f app/src/main/java/com/pourlix/game/MainActivity.java
+
+          echo "Checking HTML game..."
+          test -f app/src/main/assets/index.html
+
+          echo "Checking Manifest..."
+          test -f app/src/main/AndroidManifest.xml
+
+          echo "Project files are present."
+
       - name: Build Pourlix APK
         run: |
-          gradle --no-daemon assembleDebug
+          gradle --no-daemon clean assembleDebug
 
       - name: Inspect APK
         run: |
-          echo "Checking APK files..."
-          find app/build/outputs -type f -print
-          echo "APK size:"
-          du -ah app/build/outputs/apk
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+
           echo "APK details:"
-          ls -lh app/build/outputs/apk/debug/
-          test -s app/build/outputs/apk/debug/app-debug.apk
+          ls -lh "$APK"
+
+          echo "APK size in bytes:"
+          stat -c%s "$APK"
+
+          echo "APK contents:"
+          unzip -l "$APK"
+
+          echo "Checking HTML inside APK:"
+          unzip -l "$APK" | grep "assets/index.html"
+
+          echo "APK validation:"
+          unzip -t "$APK"
+
+          echo "Build inspection completed."
 
       - name: Upload Pourlix APK
         uses: actions/upload-artifact@v4
